@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy import text as sql_text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.api_key import ApiKey
@@ -139,6 +140,14 @@ class ApiKeyService:
         record = await self._s.scalar(
             select(ApiKey).where(ApiKey.key_hash == key_hash, ApiKey.is_active == True)
         )
-        if record:
-            record.last_used_at = datetime.utcnow()
+        if record is None:
+            return None
+        # La clé d'un compte désactivé (banni) ou supprimé n'authentifie plus.
+        owner_active = await self._s.scalar(
+            sql_text("SELECT is_active FROM xauth_users WHERE id = :uid"),
+            {"uid": record.user_id},
+        )
+        if not owner_active:
+            return None
+        record.last_used_at = datetime.utcnow()
         return record
