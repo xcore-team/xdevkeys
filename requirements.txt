@@ -1,1 +1,3 @@
-xcore @ git+https://github.com/traoreera/xcore.git
+# xcore fournit déjà fastapi, pydantic, pyyaml et apscheduler.
+sqlalchemy==2.1.10
+alembic==1.20.1

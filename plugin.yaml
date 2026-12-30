@@ -1,5 +1,5 @@
 name: xdevkeys
-version: 1.0.0
+version: 1.1.0
 author: xcore
 description: >
   Gestion des clés API et des clés de signature HMAC pour les développeurs.
